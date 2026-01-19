@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <title> CS130_Final Project #2 Encrypt Aurebesh</title>
+<!--
+    Genesis Vasquez
+    Partner: Michael Donnely
+    CS-130 - Discrete Math
+    Professor Addington
+    July 30 2025
+-->
+</head>
+
+<!--The div container has all stored text boxes and buttons-->
+<body>
+
+    <div id='container-2'>
+        <h1>Aurebesh Caesar Cipher</h1>
+    </div>
+
+    <div id='container-1'>
+        <label><textarea type ='text' id="plainInput-1" placeholder="Type in plain text"></textarea></label>
+        <!--textarea inputs text box, placeholder inputs "Type in plain text" characters-->
+        
+        <input type='number' id='shiftInput'placeholder='Enter number' min='0' max='34'>
+        <!---inputs a number generator that goes from 0-34-->
+        <br> <!--a single line break within a block of text-->
+
+        <label>
+            <textarea type='text' id='encryptInput-1' placeholder="Encrypted Aurebesh text will appear here"></textarea>
+        </label>
+
+        <button id='encrypt-btn'>ENCRYPT</button>
+        <button id='copyToClipBoard'>Copy Text</button>
+
+    </div>
+
+
+    <style>
+        
+        body{
+            background-color: black;
+            color: yellow;
+            margin: 0;
+            font-family: 'News Gothic', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100px;
+            padding: 40px 20px;
+        }
+
+        label{
+            color:aliceblue;
+            transform: scale(1.5);
+            position: relative;
+        }
+
+        #container-1{
+            position: relative;
+            border-radius: 10px;
+            padding: 30px 40px;
+            margin-top: 40px;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 0 30px, rgba(0, 0, 0, 0.3);
+        }
+
+        button-group{
+            margin: 10px;
+            font-size:16px;
+            padding: 10px 20px;
+            background-color: chocolate;
+            color:white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover{
+            background-color: darkorange;
+        }
+
+        textarea{
+            width: 100%;
+            height: 80px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 10px;
+            text-align: center;
+        }
+
+
+        #encrypt-btn,#copyToClipBoard{
+            border-radius: 10px;
+            border:none;
+            cursor: pointer;
+            background-color: chocolate;
+            color: white;
+            font-size: 20px;
+            padding: 4px 12px;
+            display:flex;
+            gap:10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        #shiftInput{
+            width: 130px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            padding: 10px;
+            border: 1px solid grey;
+            border-radius: 5px;
+        }
+
+        #container-2{
+            position: relative;
+            border: 3px soild white;
+            border-radius: 15px;
+            padding: 30px 40px;
+            background-color: white;
+            margin-top: 40px;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: chocolate;
+            box-shadow: grey;
+            
+        }
+
+        #container-1, #container-2{
+            display: flex;
+            justify-self: center;
+            align-items: center;
+        }
+    </style>
+
+
+    <script>
+
+        //Since Aurebesh is 34 alphabet letters
+        const aurebesh = [
+            "A","B","C","Ch","D","E","Ae","Eo","F","G",
+            "H","I","J","K","Kh","L","M","N","Ng","O",
+            "Oo","P","Q","R","S","Sh","T","Th","U","V",
+            "W","X","Y","Z"
+        ];
+
+        
+        const plainInput = document.getElementById('plainInput-1');//encrypted input, encrypted message will display here
+        const encryptInput = document.getElementById('encryptInput-1');//plain test input
+        const shiftInput = document.getElementById('shiftInput');
+        const encryptBtn = document.getElementById('encrypt-btn');//button when you click encrypt
+        const copyBtn = document.getElementById('copyToClipBoard');
+
+        //The event listener will allow the text to ONLY be UPPERCASE 
+        plainInput.addEventListener('input', () => {
+            plainInput.value = plainInput.value.toUpperCase(); //value stores data in function
+        });
+
+        //This is the Caesar Cipher
+        function encryptChar(char, shift) { //encrypt character takes 2 inputs character and shift (which will shift any number)
+            const code = char.charCodeAt(0); //Grabs ASCII code, example when 'A'.charCodeAt(0) is #65
+                if (code >= 65 && code <= 90) { //This function reads only A–Z, A=65 and Z=90
+                    let index = code - 65; //Converts ASCII into 0-based index, EX: A=0...Z=25 & so on
+                    
+                    let encryptedIndex = (index + shift) % 34;
+                    /** Uses the En(x) = (x + n)%34 example (from prof)
+                     * index = current letter from "Type in plain text" box
+                     * shift = number from shift value box 0-33
+                     * EX: Enters line 55, since H=72 (in ASCII) the code will do 72-65= 7 in 0-based number
+                     * Index = 7; shift = 6; then (72 + 6)% 34 = 13
+                     * In line 57 the aurebesh index for 13 = K
+                     * */
+
+                    return aurebesh[encryptedIndex]; 
+                    //Finally grabs final encrypted index # from line 57 and outputs aurebesh index in line 32 in the encrypted box
+                }
+                    return ''; // Ignores all non-letters
+        }
+
+        //Will show on the encryptInput-1 text box
+        function encryptMessage(){
+            const message = plainInput.value; //grabs encrypted text from input  
+            
+            const shift = parseInt(shiftInput.value) || 0;
+            /**Grabs the shifted amount stored as an integer from parseInt 
+             * States if shifted amount input is not a valid number or is 0, default is 0
+             */
+            let encrypted = ''; //Initalize empty string
+
+                for(let i=0; i< message.length; i++){
+                    encrypted += encryptChar(message[i], shift) + ' ';
+                }
+                /**Function loops through each character and encrypts current character
+                 * This uses the encryptChar with shift and adds a + ' ' (space)
+                 */
+
+            encryptInput.value = encrypted.trim(); //trims all unnecessary whitespace
+        }
+
+        //This was used in the video, if you want to copy encrypted text
+        function copyText(){
+            encryptInput.select()
+            document.execCommand('copy')
+            alert('Copied to clipboard: ${encryptInput.value}');
+        }
+        
+            //This will finally encrypt in the box
+            encryptBtn.addEventListener('click', encryptMessage);
+            
+            //This allows the text to be copied for friends to use
+            copyBtn.addEventListener('click', copyText);
+            
+    </script>
+
+
+    </body>
+</html>
